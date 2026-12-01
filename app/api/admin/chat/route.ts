@@ -1,16 +1,21 @@
-/**
- * This is where the admin chat API route will live.
- *
- * During the workshop you'll wire this up to the agent in `lib/agent.ts`
- * using `createAgentUIStreamResponse` from the AI SDK. The chat panel in
- * `components/agent-chat.tsx` posts here once you swap its placeholder
- * `useState` for `useChat`.
- *
- * Workshop docs: https://agent-foundations-certification.vercel.app/docs/admin-chat-agent
- */
+import { createModelCallToUIChunkTransform } from "@ai-sdk/workflow";
+import { createUIMessageStreamResponse } from "ai";
+import { start } from "workflow/api";
+import { rejectUnlessAdmin } from "@/lib/admin-session";
+import { readChatMessages } from "@/lib/chat-request";
+import { adminChatFlow } from "@/lib/workflows/admin-chat-flow";
 
-export const POST = async () =>
-  new Response(
-    "Not implemented yet — finish the chat-agent workshop step to enable this route.",
-    { status: 501 },
-  );
+export async function POST(req: Request) {
+  const denied = await rejectUnlessAdmin();
+  if (denied) return denied;
+
+  const parsed = await readChatMessages(req);
+  if (!parsed.ok) return parsed.response;
+
+  const run = await start(adminChatFlow, [parsed.messages]);
+
+  return createUIMessageStreamResponse({
+    stream: run.readable.pipeThrough(createModelCallToUIChunkTransform()),
+    headers: { "x-workflow-run-id": run.runId },
+  });
+}

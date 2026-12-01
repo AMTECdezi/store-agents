@@ -9,7 +9,8 @@ Package manager is **pnpm** (see `pnpm-lock.yaml`).
 - `pnpm dev` — start the Next.js dev server on http://localhost:3000
 - `pnpm build` — production build
 - `pnpm start` — serve the production build
-- `pnpm lint` — wired but `eslint` is not installed; the script will fail until a linter is added
+- `pnpm lint` — ESLint with `eslint-config-next`
+- `pnpm typecheck` — `next typegen && tsc --noEmit`
 
 There is no test framework wired up.
 
