@@ -19,7 +19,7 @@ import {
   PromptInputTextarea,
   PromptInputTools,
 } from "@/components/ai-elements/prompt-input";
-import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion";
+import { Suggestion } from "@/components/ai-elements/suggestion";
 import {
   InventoryStockCard,
   ReturnsHistoryCard,
@@ -84,11 +84,11 @@ function AdminChat() {
                   preferences between conversations. I can’t change store data.
                 </p>
               </div>
-              <Suggestions className="justify-center">
+              <div className="flex max-w-xl flex-wrap justify-center gap-2">
                 {SUGGESTIONS.map((s) => (
-                  <Suggestion key={s} suggestion={s} onClick={send} />
+                  <Suggestion key={s} suggestion={s} onClick={send} className="h-auto whitespace-normal py-1.5" />
                 ))}
-              </Suggestions>
+              </div>
             </ConversationEmptyState>
           ) : (
             messages.map((message) => (

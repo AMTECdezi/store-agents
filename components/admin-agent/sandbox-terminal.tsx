@@ -34,8 +34,12 @@ export function SandboxTerminal({ part }: { part: AdminToolPart<"bash"> }) {
   return (
     <Terminal output={output} isStreaming={running} aria-label="Sandbox command" className="w-full">
       <TerminalHeader>
-        <TerminalTitle>Sandbox</TerminalTitle>
-        <div className="flex items-center gap-2">
+        <TerminalTitle className="min-w-0">
+          <span className="truncate">
+            Sandbox{command && <code className="ml-2 font-mono text-zinc-300">{command.split("\n")[0]}</code>}
+          </span>
+        </TerminalTitle>
+        <div className="flex shrink-0 items-center gap-2">
           <span role="status" className={failed ? "text-xs text-red-400" : "text-xs text-zinc-400"}>
             {status}
           </span>
