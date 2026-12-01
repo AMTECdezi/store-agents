@@ -16,7 +16,6 @@ const STOCK_REFRESH_MS = 30_000
 export function ProductPurchase({ product }: ProductPurchaseProps) {
   const { addToCart, openCart } = useCart()
   const [stock, setStock] = useState<StockInfo | null>(null)
-  const [quantity, setQuantity] = useState(1)
   const [isAdded, setIsAdded] = useState(false)
 
   useEffect(() => {
@@ -37,12 +36,9 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
     }
   }, [product.id])
 
-  // Clamp the selected quantity if reported stock drops below it.
-  useEffect(() => {
-    if (stock && stock.stock > 0 && quantity > stock.stock) {
-      setQuantity(stock.stock)
-    }
-  }, [stock, quantity])
+  const [requestedQuantity, setQuantity] = useState(1)
+  const quantity =
+    stock && stock.stock > 0 ? Math.min(requestedQuantity, stock.stock) : requestedQuantity
 
   const isLoadingStock = stock === null
   const isOutOfStock = !isLoadingStock && !stock.inStock
