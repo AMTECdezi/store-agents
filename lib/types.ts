@@ -123,6 +123,7 @@ export interface OrderItem {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  product?: Pick<Product, "id" | "name" | "slug">;
 }
 
 export interface Order {
