@@ -1,8 +1,8 @@
-import { ADMIN_PASSWORD } from "@/lib/admin-auth";
-
-const SECRETS = [process.env.BYPASS_SECRET, ADMIN_PASSWORD].filter(
-  (value): value is string => typeof value === "string" && value.length >= 8,
-);
+const SECRETS = [
+  process.env.BYPASS_SECRET,
+  process.env.ADMIN_PASSWORD,
+  process.env.ADMIN_SESSION_SECRET,
+].filter((value): value is string => typeof value === "string" && value.length >= 8);
 
 export function redactSecrets<T>(value: T): T {
   const json = JSON.stringify(value);

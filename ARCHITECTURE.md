@@ -79,18 +79,19 @@ The admin agent computes in one named, persistent Vercel Sandbox per environment
 
 ## Admin access control
 
-The starter's gate is a demo: a hardcoded password (`lib/admin-auth.ts`) and a cookie. This branch tightens it without replacing it.
+The starter's gate is a demo: one shared password and a cookie. This branch tightens it without replacing it.
 
-1. **The cookie no longer holds the password.** Login sets `admin_auth` to a SHA-256 digest of the password, so the password never goes to the browser. It is `httpOnly`, `sameSite: lax` and `secure` in production. Its path is now `/`, so the browser sends it to `/api/admin/*` as well as `/admin`.
-2. **`proxy.ts` covers the API.** The matcher now includes `/api/admin/:path*`. A request without a valid cookie gets a 401 JSON response on the API and a redirect to `/admin/login` on pages. The comparison runs in constant time.
-3. **Each admin route checks again.** `rejectUnlessAdmin()` (`lib/admin-session.ts`) runs at the top of both admin routes, so a matcher change can't open them.
-4. **Runs stay with their own agent.** The resume routes only serve runs of their own workflow (`lib/workflows/run-guard.ts`). An admin run id sent to `/api/chat/[id]/stream` returns 404, and the other way round.
+1. **The password and the cookie key live in env.** The starter hardcoded the password in source. It now comes from the server-only `ADMIN_PASSWORD` variable. If it or `ADMIN_SESSION_SECRET` is missing, every sign-in is rejected and the server logs which variable is unset.
+2. **The cookie can't be derived from the password.** Login sets `admin_auth` to an HMAC-SHA256 of the password keyed by `ADMIN_SESSION_SECRET`, so the password never goes to the browser. Rotating either value signs every admin out. The cookie is `httpOnly`, `sameSite: lax` and `secure` in production. Its path is now `/`, so the browser sends it to `/api/admin/*` as well as `/admin`.
+3. **`proxy.ts` covers the API.** The matcher now includes `/api/admin/:path*`. A request without a valid cookie gets a 401 JSON response on the API and a redirect to `/admin/login` on pages. The comparison runs in constant time.
+4. **Each admin route checks again.** `rejectUnlessAdmin()` (`lib/admin-session.ts`) runs at the top of both admin routes, so a matcher change can't open them.
+5. **Runs stay with their own agent.** The resume routes only serve runs of their own workflow (`lib/workflows/run-guard.ts`). An admin run id sent to `/api/chat/[id]/stream` returns 404, and the other way round.
 
-The password is still a hardcoded literal and the token is static. A real deployment should use an identity provider.
+It is still one shared password, and the session token stays the same until a secret rotates. A real deployment should use an identity provider.
 
 ## Secrets
 
-`BYPASS_SECRET` and `API_BASE_URL` are read only in `lib/api.ts`, on the server. Neither has a `NEXT_PUBLIC_` prefix. `redactSecrets` (`lib/redact.ts`) replaces the bypass secret and the admin password with `[redacted]`. It runs on:
+`BYPASS_SECRET` and `API_BASE_URL` are read only in `lib/api.ts`, and `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` only in `lib/admin-auth.ts`, all on the server. None has a `NEXT_PUBLIC_` prefix. `redactSecrets` (`lib/redact.ts`) replaces all three secret values with `[redacted]`. It runs on:
 
 - every tool result and tool error
 - sandbox output

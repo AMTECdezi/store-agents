@@ -23,7 +23,7 @@ Prerequisites: Node.js 22+, pnpm, and the Vercel CLI signed in to the team that 
 1. Link the checkout to the Vercel project: `vercel link`.
 2. Pull the environment: `vercel env pull .env.local`. Check that `API_BASE_URL` and `BYPASS_SECRET` are set. The pull also writes `VERCEL_OIDC_TOKEN`, which authenticates AI Gateway and Vercel Sandbox locally. It expires after 12 hours, so pull again when model or sandbox calls start failing with 401.
 3. Install and run: `pnpm install && pnpm dev`, then open http://localhost:3000.
-4. Products load from the store API. The admin area is at `/admin`; the demo password is in `lib/admin-auth.ts`.
+4. Products load from the store API. The admin area is at `/admin`; sign in with the `ADMIN_PASSWORD` value. If `ADMIN_PASSWORD` or `ADMIN_SESSION_SECRET` is missing, admin sign-in stays disabled and the server logs which one.
 
 On Vercel, AI Gateway and Sandbox authenticate with the deployment's OIDC token, so no key is needed. To use a key instead, set `AI_GATEWAY_API_KEY` in `.env.local` and in Vercel for every environment.
 
@@ -35,6 +35,8 @@ Never commit `.env.local`. `.env.example` lists the variable names without value
 | --- | --- | --- |
 | `API_BASE_URL` | Vercel (all environments) | Base URL of the store API, including `/api`. Server-only. |
 | `BYPASS_SECRET` | Vercel (all environments) | Store API protection bypass, sent as `x-vercel-protection-bypass` on every API call. Server-only; never give it a `NEXT_PUBLIC_` prefix. |
+| `ADMIN_PASSWORD` | Vercel (all environments) | Password for `/admin`. Server-only. |
+| `ADMIN_SESSION_SECRET` | Vercel (all environments) | Random key for the admin session cookie's HMAC. Server-only. Changing it signs every admin out. |
 | `VERCEL_OIDC_TOKEN` | `.env.local` only, from `vercel env pull` | Authenticates AI Gateway and Vercel Sandbox during local development. Vercel provides it at runtime on deployments. |
 | `AI_GATEWAY_API_KEY` | Optional | AI Gateway key, used instead of OIDC when set. |
 | `NEXT_PUBLIC_SITE_URL` | Optional | Public site URL for metadata. Defaults to `http://localhost:3000`. |
