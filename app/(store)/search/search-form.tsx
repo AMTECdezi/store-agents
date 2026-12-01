@@ -47,12 +47,16 @@ export function SearchForm({
   const [isPending, startTransition] = useTransition()
 
   // Stay in sync if the URL changes via Back/Forward.
-  useEffect(() => {
+  const [syncedQuery, setSyncedQuery] = useState(initialQuery)
+  const [syncedCategory, setSyncedCategory] = useState(initialCategory)
+  if (syncedQuery !== initialQuery) {
+    setSyncedQuery(initialQuery)
     setQuery(initialQuery)
-  }, [initialQuery])
-  useEffect(() => {
+  }
+  if (syncedCategory !== initialCategory) {
+    setSyncedCategory(initialCategory)
     setCategory(initialCategory)
-  }, [initialCategory])
+  }
 
   // Auto-search after >= 3 chars (or when cleared), debounced.
   useEffect(() => {

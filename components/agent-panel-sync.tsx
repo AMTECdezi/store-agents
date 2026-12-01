@@ -36,7 +36,9 @@ export function AgentPanelSync() {
   // changes (their useCallback dep is `open`), so keep them in a ref to leave
   // the mount/popstate effect's deps empty. (useLatest pattern.)
   const latest = useRef({ setOpen, setOpenMobile })
-  latest.current = { setOpen, setOpenMobile }
+  useIsomorphicLayoutEffect(() => {
+    latest.current = { setOpen, setOpenMobile }
+  })
 
   const effectiveOpen = isMobile ? openMobile : open
 
