@@ -1,13 +1,10 @@
-/**
- * This is where we'll add a route for resuming a stream for an agent chat.
- *
- * During the workshop you will wire this up in the Workflows chapter.
- *
- * Workshop docs: https://agent-foundations-certification.vercel.app/docs/workflows
- */
+import { resumeChatStream } from "@/lib/chat-stream";
+import { chatFlow } from "@/lib/workflows/chat-flow";
+import { getRunOf } from "@/lib/workflows/run-guard";
 
-export const POST = async () =>
-  new Response(
-    "Not implemented yet — finish the chat-agent workshop step to enable this route.",
-    { status: 501 },
-  );
+export async function GET(req: Request, { params }: RouteContext<"/api/chat/[id]/stream">) {
+  const { id } = await params;
+  const run = await getRunOf(id, chatFlow);
+  if (!run) return Response.json({ error: "Conversation not found." }, { status: 404 });
+  return resumeChatStream(req, run);
+}
